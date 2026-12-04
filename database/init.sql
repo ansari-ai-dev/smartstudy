@@ -1,0 +1,2 @@
+-- Owner: Askary. Runs only when the database volume is first created.
+-- Planned tables: users, courses, assignments, study_sessions, predictions, schedule_blocks

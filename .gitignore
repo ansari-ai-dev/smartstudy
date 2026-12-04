@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+ml/data/*
+!ml/data/README.md
+*.log
+.ipynb_checkpoints/
+.vscode/
