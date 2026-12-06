@@ -1,6 +1,25 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-app = FastAPI(title="SmartStudy API")
+from .database import Base, engine
+from .routers import assignments, auth, courses, study
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # database/init.sql creates the tables in Docker; this is a safety net and
+    # lets the API run on its own with SQLite for local development.
+    Base.metadata.create_all(engine)
+    yield
+
+
+app = FastAPI(title="SmartStudy API", lifespan=lifespan)
+
+app.include_router(auth.router)
+app.include_router(courses.router)
+app.include_router(assignments.router)
+app.include_router(study.router)
 
 
 @app.get("/api/health")
