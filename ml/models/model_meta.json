@@ -1,0 +1,36 @@
+{
+  "model_version": "v1",
+  "model_name": "random_forest",
+  "config": "leaf=50",
+  "features": [
+    "prior_assessments",
+    "prior_late_rate",
+    "prior_missed_rate",
+    "prior_mean_days_early",
+    "prior_mean_score",
+    "active_days_last_14",
+    "assessment_weight",
+    "days_since_course_start"
+  ],
+  "high_threshold": 0.4484913679055926,
+  "medium_threshold": 0.2242456839527963,
+  "trained_on": [
+    "2013B",
+    "2013J"
+  ],
+  "validation": [
+    "2014B"
+  ],
+  "test": [
+    "2014J"
+  ],
+  "train_rows": 105427,
+  "created_utc": "2026-12-07T09:11:44+00:00",
+  "versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.6.1",
+    "pandas": "2.2.3",
+    "numpy": "2.4.6",
+    "joblib": "1.6.0"
+  }
+}
