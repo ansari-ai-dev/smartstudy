@@ -1,0 +1,181 @@
+{
+  "description": "Worked examples for compute_features(). Backend feature code must reproduce 'expected' (null = missing value). prior items: [deadline, submitted_day_or_null, score_or_null]. Days are numbers on a common time axis.",
+  "features": [
+    "prior_assessments",
+    "prior_late_rate",
+    "prior_missed_rate",
+    "prior_mean_days_early",
+    "prior_mean_score",
+    "active_days_last_14",
+    "assessment_weight",
+    "days_since_course_start"
+  ],
+  "examples": [
+    {
+      "name": "new student, no history",
+      "prior": [],
+      "activity_days": [],
+      "T": 23,
+      "weight": 20,
+      "course_start": 0,
+      "expected": {
+        "prior_assessments": 0,
+        "prior_late_rate": null,
+        "prior_missed_rate": null,
+        "prior_mean_days_early": null,
+        "prior_mean_score": null,
+        "active_days_last_14": 0,
+        "assessment_weight": 20.0,
+        "days_since_course_start": 23
+      }
+    },
+    {
+      "name": "mixed history",
+      "prior": [
+        [
+          10,
+          8,
+          80.0
+        ],
+        [
+          20,
+          25,
+          60.0
+        ],
+        [
+          30,
+          null,
+          null
+        ]
+      ],
+      "activity_days": [
+        1,
+        5,
+        40,
+        45,
+        52,
+        60,
+        70
+      ],
+      "T": 53,
+      "weight": 15,
+      "course_start": 0,
+      "expected": {
+        "prior_assessments": 3,
+        "prior_late_rate": 0.333333,
+        "prior_missed_rate": 0.333333,
+        "prior_mean_days_early": -1.5,
+        "prior_mean_score": 70.0,
+        "active_days_last_14": 3,
+        "assessment_weight": 15.0,
+        "days_since_course_start": 53
+      }
+    },
+    {
+      "name": "submitted after T counts as not submitted",
+      "prior": [
+        [
+          10,
+          25,
+          90.0
+        ]
+      ],
+      "activity_days": [],
+      "T": 20,
+      "weight": 10,
+      "course_start": 0,
+      "expected": {
+        "prior_assessments": 1,
+        "prior_late_rate": 0.0,
+        "prior_missed_rate": 1.0,
+        "prior_mean_days_early": null,
+        "prior_mean_score": null,
+        "active_days_last_14": 0,
+        "assessment_weight": 10.0,
+        "days_since_course_start": 20
+      }
+    },
+    {
+      "name": "always early, very active",
+      "prior": [
+        [
+          10,
+          5,
+          95.0
+        ],
+        [
+          40,
+          30,
+          88.0
+        ]
+      ],
+      "activity_days": [
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69
+      ],
+      "T": 65,
+      "weight": 25,
+      "course_start": 0,
+      "expected": {
+        "prior_assessments": 2,
+        "prior_late_rate": 0.0,
+        "prior_missed_rate": 0.0,
+        "prior_mean_days_early": 7.5,
+        "prior_mean_score": 91.5,
+        "active_days_last_14": 14,
+        "assessment_weight": 25.0,
+        "days_since_course_start": 65
+      }
+    },
+    {
+      "name": "assessment due after T is ignored",
+      "prior": [
+        [
+          10,
+          9,
+          70.0
+        ],
+        [
+          100,
+          null,
+          null
+        ]
+      ],
+      "activity_days": [
+        3,
+        8
+      ],
+      "T": 35,
+      "weight": 10,
+      "course_start": 0,
+      "expected": {
+        "prior_assessments": 1,
+        "prior_late_rate": 0.0,
+        "prior_missed_rate": 0.0,
+        "prior_mean_days_early": 1.0,
+        "prior_mean_score": 70.0,
+        "active_days_last_14": 0,
+        "assessment_weight": 10.0,
+        "days_since_course_start": 35
+      }
+    }
+  ]
+}
