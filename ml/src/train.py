@@ -24,6 +24,12 @@ from .evaluate import best_f1_threshold, summarize
 from .features import FEATURES, SPLIT, TARGET
 
 
+def reference_values(train_df):
+    """The 'typical student' used to explain a prediction: median of each feature on the training data."""
+    med = train_df[FEATURES].median()
+    return {k: (0.0 if pd.isna(v) else float(v)) for k, v in med.items()}
+
+
 class BaselineRate:
     """Rule baseline: a student's past late-or-missed rate. No history -> training base rate."""
 
@@ -136,6 +142,8 @@ def run(features_path_or_df, out_dir, quick=False, seed=42, verbose=True):
     joblib.dump(fitted[chosen], os.path.join(out_dir, "model.joblib"), compress=3)
     with open(os.path.join(out_dir, "model_meta.json"), "w") as f:
         json.dump(meta, f, indent=2)
+    with open(os.path.join(out_dir, "reference.json"), "w") as f:
+        json.dump(reference_values(parts["train"]), f, indent=2)
     with open(os.path.join(out_dir, "metrics.json"), "w") as f:
         json.dump({"chosen": chosen, "results": results, "tuning": tuning}, f, indent=2)
     predictions.to_csv(os.path.join(out_dir, "predictions_test.csv.gz"), index=False)
