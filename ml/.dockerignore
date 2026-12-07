@@ -1,3 +1,9 @@
 data/
 notebooks/
+reports/
+tests/
+models/*.png
+models/predictions_test.csv.gz
 __pycache__/
+*.pyc
+.pytest_cache/
