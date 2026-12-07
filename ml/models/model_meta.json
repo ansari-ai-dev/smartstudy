@@ -25,11 +25,11 @@
     "2014J"
   ],
   "train_rows": 105427,
-  "created_utc": "2026-12-07T09:11:44+00:00",
+  "created_utc": "2026-12-07T09:35:24+00:00",
   "versions": {
-    "python": "3.13.18",
-    "scikit-learn": "1.6.1",
-    "pandas": "2.2.3",
+    "python": "3.11.0",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.2",
     "numpy": "2.4.6",
     "joblib": "1.6.0"
   }
