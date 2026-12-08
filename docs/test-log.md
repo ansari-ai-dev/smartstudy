@@ -9,3 +9,5 @@
 | 2026-12-07 | Afzali | Account survives restart (down, up -d) | User still in users table, login works | users table has id 1 test@example.com, login 200, register again gives 409 | Pass |
 | 2026-12-07 | Afzali | Create course, restart, course still in database | Course saved and still present after down and up -d | SELECT shows 1 Databases DB101 before and after restart | Pass |
 | 2026-12-07 | Afzali | Compare real tables and API bodies with api-contract.md | Same fields as contract | courses has no start_date or end_date, assignments has no estimated_hours, study sessions use studied_on and notes instead of started_at | Fail (contract mismatch, owner Askary and Ansari) |
+| 2026-12-07 | Afzali | Run scripts/seed_demo.py on a running stack | Demo user, 3 courses, 13 assignments, 11 study sessions created | Seed finished, database counts match | Pass |
+| 2026-12-07 | Afzali | Run seed script a second time | No duplicate data, script stops safely | Printed that demo user already has courses, counts unchanged | Pass |
