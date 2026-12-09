@@ -3,7 +3,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -73,6 +73,14 @@ class ProfileIn(BaseModel):
 class CourseIn(BaseModel):
     name: str = Field(min_length=1, max_length=150)
     code: Optional[str] = Field(default=None, max_length=30)
+    start_date: Optional[date] = None
+    end_date: Optional[date] = None
+
+    @model_validator(mode="after")
+    def end_after_start(self):
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            raise ValueError("end_date must not be before start_date")
+        return self
 
     @field_validator("name")
     @classmethod
@@ -87,6 +95,8 @@ class CourseOut(_Out):
     id: int
     name: str
     code: Optional[str]
+    start_date: Optional[date]
+    end_date: Optional[date]
     created_at: datetime
 
 
@@ -96,6 +106,7 @@ class AssignmentIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     due_at: datetime
     weight: float = Field(default=10.0, ge=0, le=100)
+    estimated_hours: Optional[float] = Field(default=None, gt=0, le=200)
 
     @field_validator("title")
     @classmethod
@@ -127,6 +138,7 @@ class AssignmentOut(_Out):
     title: str
     due_at: datetime
     weight: float
+    estimated_hours: Optional[float]
     status: Literal["pending", "submitted"]
     submitted_at: Optional[datetime]
     score: Optional[float]

@@ -34,6 +34,8 @@ class Course(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(150))
     code: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
     user: Mapped[User] = relationship(back_populates="courses")
@@ -49,6 +51,7 @@ class Assignment(Base):
     title: Mapped[str] = mapped_column(String(200))
     due_at: Mapped[datetime] = mapped_column(DateTime, index=True)
     weight: Mapped[float] = mapped_column(Float, default=10.0)  # percent of course grade, 0-100
+    estimated_hours: Mapped[float | None] = mapped_column(Float, nullable=True)  # student's estimate of work needed
     status: Mapped[str] = mapped_column(String(20), default="pending")  # pending | submitted
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     score: Mapped[float | None] = mapped_column(Float, nullable=True)  # 0-100

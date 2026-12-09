@@ -25,7 +25,9 @@ def list_courses(user: User = Depends(get_current_user), db: Session = Depends(g
 
 @router.post("", response_model=CourseOut, status_code=201)
 def create_course(data: CourseIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    course = Course(user_id=user.id, name=data.name, code=data.code)
+    course = Course(
+        user_id=user.id, name=data.name, code=data.code, start_date=data.start_date, end_date=data.end_date
+    )
     db.add(course)
     db.commit()
     return course
@@ -41,6 +43,8 @@ def update_course(course_id: int, data: CourseIn, user: User = Depends(get_curre
     course = get_owned_course(db, user, course_id)
     course.name = data.name
     course.code = data.code
+    course.start_date = data.start_date
+    course.end_date = data.end_date
     db.commit()
     return course
 
