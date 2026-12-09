@@ -15,3 +15,5 @@
 | 2026-12-09 | Afzali | Check that backend code calls the ml service (grep ML_URL in /app) | Backend uses ML_URL to call ml | No code uses ML_URL, risk, schedule and analytics endpoints are missing | Fail (not built yet, owner Askary) |
 | 2026-12-09 | Afzali | Run scripts/integration_test.py on the running stack | All steps pass, no missing features | 24 PASS, 0 FAIL, 3 MISSING (risk, schedule and analytics not built) | Partial (3 missing, owner Askary) |
 | 2026-12-09 | Afzali | Service communication (frontend to backend through nginx, ml health and predict) | All connections answer | 8 of 8 checks PASS in the integration test, ml model loaded v1 | Pass |
+| 2026-12-09 | Afzali | Rebuild with down -v and check the new columns after backend PR 9 | courses has start_date and end_date, assignments has estimated_hours | DESCRIBE shows all three columns | Pass |
+| 2026-12-09 | Afzali | Rerun integration test after the course dates change | New optional fields break nothing | 24 PASS, 0 FAIL, 3 MISSING (risk, schedule, analytics) | Partial (3 missing, owner Askary) |

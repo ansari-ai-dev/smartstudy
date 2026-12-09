@@ -176,18 +176,32 @@ def part_b_story():
          s == 200 and is_dict(d) and d.get("email") == email_a, (s, d))
 
     s, d = call("POST", BACKEND + "/api/courses",
-                {"name": "Integration Course", "code": "IT100"}, token)
+                {"name": "Integration Course", "code": "IT100",
+                 "start_date": "2026-09-01", "end_date": "2027-01-10"}, token)
     course_id = d.get("id") if s == 201 and is_dict(d) else None
-    step("create a course returns 201", course_id is not None, (s, d))
+    step("create a course with dates returns 201", course_id is not None, (s, d))
+    step("the course keeps start_date and end_date",
+         is_dict(d) and d.get("start_date") == "2026-09-01" and d.get("end_date") == "2027-01-10", d)
     if course_id is None:
         print("Cannot continue the user story without a course.")
         finish()
 
+    s, d = call("POST", BACKEND + "/api/courses",
+                {"name": "Bad dates", "start_date": "2027-01-10", "end_date": "2026-09-01"}, token)
+    step("a course that ends before it starts returns 422", s == 422, (s, d))
+    s, d = call("POST", BACKEND + "/api/courses", {"name": "No dates", "code": "IT101"}, token)
+    step("a course without dates still works and the dates are null",
+         s == 201 and is_dict(d) and d.get("start_date") is None and d.get("end_date") is None, (s, d))
+    if s == 201 and is_dict(d):
+        call("DELETE", BACKEND + "/api/courses/%s" % d.get("id"), token=token)
+
     due = (datetime.now(timezone.utc) + timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
     s, d = call("POST", BACKEND + "/api/assignments",
-                {"course_id": course_id, "title": "Integration Lab", "due_at": due, "weight": 20}, token)
+                {"course_id": course_id, "title": "Integration Lab", "due_at": due,
+                 "weight": 20, "estimated_hours": 4.5}, token)
     assignment_id = d.get("id") if s == 201 and is_dict(d) else None
     step("create an assignment returns 201", assignment_id is not None, (s, d))
+    step("the assignment keeps estimated_hours", is_dict(d) and d.get("estimated_hours") == 4.5, d)
     if assignment_id is None:
         print("Cannot continue the user story without an assignment.")
         finish()
@@ -195,6 +209,10 @@ def part_b_story():
     s, d = call("POST", BACKEND + "/api/assignments",
                 {"course_id": course_id, "due_at": due, "weight": 20}, token)
     step("create an assignment without a title returns 422", s == 422, (s, d))
+    s, d = call("POST", BACKEND + "/api/assignments",
+                {"course_id": course_id, "title": "Zero hours", "due_at": due,
+                 "weight": 20, "estimated_hours": 0}, token)
+    step("an assignment with estimated_hours 0 returns 422", s == 422, (s, d))
 
     s, d = call("GET", BACKEND + "/api/assignments", token=token)
     step("list assignments contains the new one",
@@ -205,6 +223,8 @@ def part_b_story():
                 {"submitted_at": now, "score": 85}, token)
     step("submit the assignment returns 200 with submitted_at set",
          s == 200 and is_dict(d) and d.get("submitted_at") not in (None, ""), (s, d))
+    step("the submitted assignment has status submitted",
+         is_dict(d) and d.get("status") == "submitted", d)
 
     today = datetime.now(timezone.utc).date().isoformat()
     s, d = call("POST", BACKEND + "/api/study-sessions",
