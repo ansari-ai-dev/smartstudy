@@ -17,3 +17,4 @@
 | 2026-12-09 | Afzali | Service communication (frontend to backend through nginx, ml health and predict) | All connections answer | 8 of 8 checks PASS in the integration test, ml model loaded v1 | Pass |
 | 2026-12-09 | Afzali | Rebuild with down -v and check the new columns after backend PR 9 | courses has start_date and end_date, assignments has estimated_hours | DESCRIBE shows all three columns | Pass |
 | 2026-12-09 | Afzali | Rerun integration test after the course dates change | New optional fields break nothing | 24 PASS, 0 FAIL, 3 MISSING (risk, schedule, analytics) | Partial (3 missing, owner Askary) |
+| 2026-12-09 | Afzali | Retest backend fields against api-contract.md after backend PR 9 | Same fields as contract | Course dates, estimated_hours and studied_on are now in both the contract and the backend, seed and integration test use them | Pass |
