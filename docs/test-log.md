@@ -13,4 +13,5 @@
 | 2026-12-07 | Afzali | Run seed script a second time | No duplicate data, script stops safely | Printed that demo user already has courses, counts unchanged | Pass |
 | 2026-12-09 | Afzali | Look for GET /api/assignments/{id}/risk in the backend | Endpoint exists as in the contract | Not in /docs yet | Fail (not built yet, owner Askary) |
 | 2026-12-09 | Afzali | Check that backend code calls the ml service (grep ML_URL in /app) | Backend uses ML_URL to call ml | No code uses ML_URL, risk, schedule and analytics endpoints are missing | Fail (not built yet, owner Askary) |
-| 2026-12-09 | Afzali | Check that backend code calls the ml service (search ML_URL in backend/app) | Backend uses ML_URL to call ml | No code uses ML_URL, risk, schedule and analytics endpoints are missing | Fail (not built yet, owner Askary) |
+| 2026-12-09 | Afzali | Run scripts/integration_test.py on the running stack | All steps pass, no missing features | 24 PASS, 0 FAIL, 3 MISSING (risk, schedule and analytics not built) | Partial (3 missing, owner Askary) |
+| 2026-12-09 | Afzali | Service communication (frontend to backend through nginx, ml health and predict) | All connections answer | 8 of 8 checks PASS in the integration test, ml model loaded v1 | Pass |
