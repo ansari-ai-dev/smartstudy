@@ -45,7 +45,13 @@ def list_assignments(
 @router.post("", response_model=AssignmentOut, status_code=201)
 def create_assignment(data: AssignmentIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     get_owned_course(db, user, data.course_id)
-    assignment = Assignment(course_id=data.course_id, title=data.title, due_at=data.due_at, weight=data.weight)
+    assignment = Assignment(
+        course_id=data.course_id,
+        title=data.title,
+        due_at=data.due_at,
+        weight=data.weight,
+        estimated_hours=data.estimated_hours,
+    )
     db.add(assignment)
     db.commit()
     return assignment
@@ -66,6 +72,7 @@ def update_assignment(
     assignment.title = data.title
     assignment.due_at = data.due_at
     assignment.weight = data.weight
+    assignment.estimated_hours = data.estimated_hours
     db.commit()
     return assignment
 

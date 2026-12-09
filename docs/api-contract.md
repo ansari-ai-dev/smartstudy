@@ -21,8 +21,8 @@ Errors are JSON `{"detail": ...}`: 401 not signed in, 404 not found (or not your
 - `POST /api/auth/register` `{email, password (8-72 chars), name}` -> 201 user; 409 if the email exists
 - `POST /api/auth/login` `{email, password}` -> `{access_token, token_type: "bearer"}`
 - `PUT /api/me` `{name, program?}`
-- `POST/PUT /api/courses` `{name, code?}`
-- `POST/PUT /api/assignments` `{course_id, title, due_at (ISO 8601), weight (0-100)}`; `GET` accepts `?course_id=` and `?status=pending|submitted`
+- `POST/PUT /api/courses` `{name, code?, start_date? (YYYY-MM-DD), end_date? (YYYY-MM-DD)}`; 422 if end_date is before start_date
+- `POST/PUT /api/assignments` `{course_id, title, due_at (ISO 8601), weight (0-100), estimated_hours? (>0, up to 200)}`; `GET` accepts `?course_id=` and `?status=pending|submitted`
 - `POST /api/assignments/{id}/submit` `{submitted_at?, score? (0-100)}` -> assignment with `status: "submitted"`; 409 if already submitted
 - `POST /api/study-sessions` `{course_id, studied_on (date), minutes (1-1440), notes?}`
 
