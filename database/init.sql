@@ -18,9 +18,12 @@ CREATE TABLE IF NOT EXISTS courses (
   user_id    INT NOT NULL,
   name       VARCHAR(150) NOT NULL,
   code       VARCHAR(30) NULL,
+  start_date DATE NULL,
+  end_date   DATE NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX ix_courses_user_id (user_id),
-  CONSTRAINT fk_courses_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  CONSTRAINT fk_courses_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT ck_courses_dates CHECK (start_date IS NULL OR end_date IS NULL OR end_date >= start_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS assignments (
@@ -29,6 +32,7 @@ CREATE TABLE IF NOT EXISTS assignments (
   title        VARCHAR(200) NOT NULL,
   due_at       DATETIME NOT NULL,
   weight       DOUBLE NOT NULL DEFAULT 10,
+  estimated_hours DOUBLE NULL,
   status       VARCHAR(20) NOT NULL DEFAULT 'pending',
   submitted_at DATETIME NULL,
   score        DOUBLE NULL,
@@ -37,7 +41,8 @@ CREATE TABLE IF NOT EXISTS assignments (
   INDEX ix_assignments_due_at (due_at),
   CONSTRAINT fk_assignments_course FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
   CONSTRAINT ck_assignments_weight CHECK (weight BETWEEN 0 AND 100),
-  CONSTRAINT ck_assignments_score CHECK (score IS NULL OR score BETWEEN 0 AND 100)
+  CONSTRAINT ck_assignments_score CHECK (score IS NULL OR score BETWEEN 0 AND 100),
+  CONSTRAINT ck_assignments_hours CHECK (estimated_hours IS NULL OR (estimated_hours > 0 AND estimated_hours <= 200))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS study_sessions (

@@ -23,12 +23,15 @@ erDiagram
             int user_id FK
             string name
             string code
+            date start_date
+            date end_date
             datetime created_at }
   assignments { int id PK
                 int course_id FK
                 string title
                 datetime due_at
                 float weight
+                float estimated_hours
                 string status
                 datetime submitted_at
                 float score

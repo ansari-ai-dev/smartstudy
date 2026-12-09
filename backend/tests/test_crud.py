@@ -106,3 +106,43 @@ def test_deleting_course_removes_its_assignments(client, auth):
     )
     client.delete(f"/api/courses/{course['id']}", headers=auth)
     assert client.get("/api/assignments", headers=auth).json() == []
+
+
+def test_course_dates(client, auth):
+    body = {"name": "Networks", "code": "N1", "start_date": "2026-09-01", "end_date": "2027-01-10"}
+    r = client.post("/api/courses", json=body, headers=auth)
+    assert r.status_code == 201, r.text
+    assert r.json()["start_date"] == "2026-09-01" and r.json()["end_date"] == "2027-01-10"
+
+    # dates are optional
+    r2 = client.post("/api/courses", json={"name": "No dates"}, headers=auth)
+    assert r2.status_code == 201 and r2.json()["start_date"] is None
+
+    # end before start is rejected on create and on update
+    bad = {"name": "Bad", "start_date": "2027-01-10", "end_date": "2026-09-01"}
+    assert client.post("/api/courses", json=bad, headers=auth).status_code == 422
+    assert client.put(f"/api/courses/{r.json()['id']}", json=bad, headers=auth).status_code == 422
+
+    # update can change the dates
+    upd = client.put(f"/api/courses/{r.json()['id']}", json={**body, "end_date": "2027-02-01"}, headers=auth)
+    assert upd.status_code == 200 and upd.json()["end_date"] == "2027-02-01"
+
+
+def test_assignment_estimated_hours(client, auth):
+    course = make_course(client, auth)
+    body = {"course_id": course["id"], "title": "Report", "due_at": "2026-12-20T12:00:00", "estimated_hours": 6.5}
+    r = client.post("/api/assignments", json=body, headers=auth)
+    assert r.status_code == 201, r.text
+    assert r.json()["estimated_hours"] == 6.5
+
+    # optional
+    r2 = client.post("/api/assignments", json={**body, "estimated_hours": None}, headers=auth)
+    assert r2.status_code == 201 and r2.json()["estimated_hours"] is None
+
+    # must be positive and realistic
+    assert client.post("/api/assignments", json={**body, "estimated_hours": 0}, headers=auth).status_code == 422
+    assert client.post("/api/assignments", json={**body, "estimated_hours": -2}, headers=auth).status_code == 422
+    assert client.post("/api/assignments", json={**body, "estimated_hours": 500}, headers=auth).status_code == 422
+
+    upd = client.put(f"/api/assignments/{r.json()['id']}", json={**body, "estimated_hours": 8}, headers=auth)
+    assert upd.status_code == 200 and upd.json()["estimated_hours"] == 8
