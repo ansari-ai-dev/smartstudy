@@ -2,11 +2,13 @@
 import logging
 import os
 from contextlib import asynccontextmanager
+from datetime import date
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from . import scheduler
 from .predictor import Predictor
 
 log = logging.getLogger("ml")
@@ -63,3 +65,23 @@ def predict(request: PredictRequest):
     if predictor is None:
         raise HTTPException(status_code=503, detail="Model not loaded")
     return predictor.predict(request.model_dump())
+
+
+class ScheduleItem(BaseModel):
+    assignment_id: int
+    due_date: date
+    estimated_hours: Optional[float] = Field(default=None, gt=0, le=200)
+    weight: float = Field(default=10, ge=0, le=100)
+    risk: Optional[float] = Field(default=None, ge=0, le=1)
+
+
+class ScheduleRequest(BaseModel):
+    today: date
+    daily_minutes: int = Field(default=180, ge=30, le=720)
+    items: list[ScheduleItem] = Field(max_length=100)
+
+
+@app.post("/schedule")
+def schedule(request: ScheduleRequest):
+    """Rule-based study plan (docs/scheduler.md). Works without the model."""
+    return scheduler.generate([item.model_dump() for item in request.items], request.today, request.daily_minutes)
