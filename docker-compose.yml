@@ -1,5 +1,6 @@
 services:
   db:
+    restart: unless-stopped
     image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -16,12 +17,14 @@ services:
       start_period: 30s
 
   ml:
+    restart: unless-stopped
     build: ./ml
     environment:
       ML_MODEL_DIR: /app/models
     ports: ["8001:8001"]
 
   backend:
+    restart: unless-stopped
     build: ./backend
     environment:
       DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE}?charset=utf8mb4
@@ -35,6 +38,7 @@ services:
         condition: service_healthy
 
   frontend:
+    restart: unless-stopped
     build: ./frontend
     ports: ["3000:80"]
     depends_on:
