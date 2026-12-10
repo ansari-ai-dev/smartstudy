@@ -18,3 +18,5 @@
 | 2026-12-09 | Afzali | Rebuild with down -v and check the new columns after backend PR 9 | courses has start_date and end_date, assignments has estimated_hours | DESCRIBE shows all three columns | Pass |
 | 2026-12-09 | Afzali | Rerun integration test after the course dates change | New optional fields break nothing | 24 PASS, 0 FAIL, 3 MISSING (risk, schedule, analytics) | Partial (3 missing, owner Askary) |
 | 2026-12-09 | Afzali | Retest backend fields against api-contract.md after backend PR 9 | Same fields as contract | Course dates, estimated_hours and studied_on are now in both the contract and the backend, seed and integration test use them | Pass |
+| 2026-12-09 | Afzali | Restart the whole PC, then docker compose up -d | All 4 services healthy and demo data still in the database | 4 services healthy, 3 demo courses with dates still present | Pass |
+| 2026-12-10 | Afzali | Run upgraded integration test (course dates, estimated hours, status) | All steps pass except features not built | 30 PASS, 0 FAIL, 3 MISSING (risk, schedule, analytics not built) | Partial (3 missing, owner Askary) |
