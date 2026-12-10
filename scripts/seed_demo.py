@@ -24,45 +24,49 @@ EMAIL = "demo@example.com"
 PASSWORD = "Demo12345"
 NAME = "Demo Student (synthetic)"
 
-# Real backend fields (checked with DESCRIBE and /docs on 7 Dec 2026):
-#   course:        name, code
-#   assignment:    course_id, title, due_at, weight
+# Real backend fields (checked on 9 Dec 2026, after the course dates change):
+#   course:        name, code, start_date, end_date   (dates are optional)
+#   assignment:    course_id, title, due_at, weight, estimated_hours (optional)
 #   submit:        submitted_at, score
 #   study session: course_id, studied_on, minutes, notes
-# NOTE: the contract also lists course start_date/end_date and assignment
-# estimated_hours, but the backend does not store them yet.
 
-# (title, due_at, weight, submitted_at or None, score or None)
+# assignment = (title, due_at, weight, estimated_hours, submitted_at or None, score or None)
 COURSES = [
     {
         "name": "Databases",
         "code": "DB101",
+        "start_date": "2026-09-01",
+        "end_date": "2027-01-10",
         "assignments": [
-            ("Lab 1", "2026-11-02T23:59:00+08:00", 10, "2026-11-02T20:00:00+08:00", 82),
-            ("Lab 2", "2026-11-16T23:59:00+08:00", 10, "2026-11-18T09:00:00+08:00", 70),
-            ("Midterm project", "2026-11-30T23:59:00+08:00", 25, "2026-11-29T18:00:00+08:00", 76),
-            ("Lab 3", "2026-12-10T23:59:00+08:00", 20, None, None),
-            ("Final project", "2026-12-20T23:59:00+08:00", 30, None, None),
+            ("Lab 1", "2026-11-02T23:59:00+08:00", 10, 3, "2026-11-02T20:00:00+08:00", 82),
+            ("Lab 2", "2026-11-16T23:59:00+08:00", 10, 3, "2026-11-18T09:00:00+08:00", 70),
+            ("Midterm project", "2026-11-30T23:59:00+08:00", 25, 12, "2026-11-29T18:00:00+08:00", 76),
+            ("Lab 3", "2026-12-10T23:59:00+08:00", 20, 5, None, None),
+            ("Final project", "2026-12-20T23:59:00+08:00", 30, 15, None, None),
         ],
     },
     {
         "name": "Web Development",
         "code": "WD201",
+        "start_date": "2026-09-07",
+        "end_date": "2027-01-15",
         "assignments": [
-            ("Quiz 1", "2026-11-05T23:59:00+08:00", 5, "2026-11-05T21:30:00+08:00", 90),
-            ("Assignment 1", "2026-11-19T23:59:00+08:00", 15, "2026-11-22T10:00:00+08:00", 65),
-            ("Assignment 2", "2026-12-05T23:59:00+08:00", 15, None, None),
-            ("Project", "2026-12-18T23:59:00+08:00", 30, None, None),
+            ("Quiz 1", "2026-11-05T23:59:00+08:00", 5, 1.5, "2026-11-05T21:30:00+08:00", 90),
+            ("Assignment 1", "2026-11-19T23:59:00+08:00", 15, 6, "2026-11-22T10:00:00+08:00", 65),
+            ("Assignment 2", "2026-12-05T23:59:00+08:00", 15, 6, None, None),
+            ("Project", "2026-12-18T23:59:00+08:00", 30, 14, None, None),
         ],
     },
     {
         "name": "Machine Learning",
         "code": "ML301",
+        "start_date": "2026-09-14",
+        "end_date": "2027-01-22",
         "assignments": [
-            ("Homework 1", "2026-11-10T23:59:00+08:00", 10, "2026-11-09T19:00:00+08:00", 88),
-            ("Homework 2", "2026-11-24T23:59:00+08:00", 10, None, None),
-            ("Homework 3", "2026-12-09T23:59:00+08:00", 10, None, None),
-            ("Report", "2026-12-22T23:59:00+08:00", 35, None, None),
+            ("Homework 1", "2026-11-10T23:59:00+08:00", 10, 4, "2026-11-09T19:00:00+08:00", 88),
+            ("Homework 2", "2026-11-24T23:59:00+08:00", 10, 4, None, None),
+            ("Homework 3", "2026-12-09T23:59:00+08:00", 10, 4, None, None),
+            ("Report", "2026-12-22T23:59:00+08:00", 35, 16, None, None),
         ],
     },
 ]
@@ -122,16 +126,21 @@ def main():
     course_ids = []
     for course in COURSES:
         status, data = call("POST", "/api/courses",
-                            {"name": course["name"], "code": course["code"]}, token)
+                            {"name": course["name"], "code": course["code"],
+                             "start_date": course["start_date"],
+                             "end_date": course["end_date"]}, token)
         check(status, (201,), "create course " + course["name"], data)
+        if data.get("start_date") != course["start_date"]:
+            print("WARNING: the backend did not keep start_date for", course["name"])
         course_id = data["id"]
         course_ids.append(course_id)
         print("Created course:", course["name"], "(id %s)" % course_id)
 
-        for title, due_at, weight, submitted_at, score in course["assignments"]:
+        for title, due_at, weight, hours, submitted_at, score in course["assignments"]:
             status, data = call("POST", "/api/assignments",
                                 {"course_id": course_id, "title": title,
-                                 "due_at": due_at, "weight": weight}, token)
+                                 "due_at": due_at, "weight": weight,
+                                 "estimated_hours": hours}, token)
             check(status, (201,), "create assignment " + title, data)
             n_assignments += 1
             if submitted_at:
