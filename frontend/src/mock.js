@@ -28,3 +28,14 @@ export const mockAssignments = [
 ];
 
 export const mockWeeklyHours = [2, 3.5, 1.5, 4, 5.5, 2, 1];
+
+// day: 0 = Monday ... 6 = Sunday
+export const mockBlocks = [
+  { id: 1, courseId: 1, day: 0, start: '18:00', hours: 2 },
+  { id: 2, courseId: 2, day: 1, start: '10:00', hours: 1 },
+  { id: 3, courseId: 3, day: 2, start: '19:00', hours: 2 },
+  { id: 4, courseId: 1, day: 3, start: '18:00', hours: 1 },
+  { id: 5, courseId: 4, day: 5, start: '14:00', hours: 2 },
+];
+
+export const mockWeeklyTotals = [8, 11, 9, 14, 12, 19.5];

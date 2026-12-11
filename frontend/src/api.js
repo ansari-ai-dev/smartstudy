@@ -1,4 +1,4 @@
-import { mockUser, mockCourses, mockAssignments } from './mock.js';
+import { mockUser, mockCourses, mockAssignments, mockBlocks, mockWeeklyTotals } from './mock.js';
 
 export const USE_MOCK = true;
 
@@ -72,4 +72,28 @@ export async function getCourses() {
 export async function getAssignments() {
   if (USE_MOCK) { await wait(); return mockAssignments; }
   return request('/assignments');
+}
+
+export async function getSchedule() {
+  if (USE_MOCK) { await wait(); return mockBlocks; }
+  return request('/schedule');
+}
+
+export async function getWeeklyTotals() {
+  if (USE_MOCK) { await wait(); return mockWeeklyTotals; }
+  return request('/analytics/weekly-hours');
+}
+
+export async function updateProfile(profile) {
+  if (USE_MOCK) { await wait(); return profile; }
+  return request('/profile', { method: 'PUT', body: profile });
+}
+
+export async function changePassword(current, next) {
+  if (USE_MOCK) {
+    await wait();
+    if (current === 'wrongpass') throw new Error('Current password is incorrect');
+    return null;
+  }
+  return request('/profile/password', { method: 'POST', body: { current, next } });
 }
