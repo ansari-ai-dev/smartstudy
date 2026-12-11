@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from .database import Base, engine
-from .routers import assignments, auth, courses, study
+from .routers import analytics, assignments, auth, courses, study
 
 
 @asynccontextmanager
@@ -20,6 +20,7 @@ app.include_router(auth.router)
 app.include_router(courses.router)
 app.include_router(assignments.router)
 app.include_router(study.router)
+app.include_router(analytics.router)
 
 
 @app.get("/api/health")

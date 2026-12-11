@@ -101,6 +101,11 @@ def token_of(status, data):
     return None
 
 
+ANALYTICS_FIELDS = (
+    "pending", "submitted", "due_this_week", "high_risk", "late_rate", "average_score",
+    "risk_distribution", "study_minutes_per_week", "per_course",
+)
+
 WITH_HISTORY = {
     "prior_assessments": 5, "prior_late_rate": 0.4, "prior_missed_rate": 0.2,
     "prior_mean_days_early": -1.5, "prior_mean_score": 65,
@@ -280,8 +285,8 @@ def part_c_features(token, assignment_id):
         missing("analytics summary", "not in the backend yet (contract: GET /api/analytics/summary)")
     else:
         s, d = call("GET", BACKEND + analytics_path, token=token)
-        good = s == 200 and is_dict(d) and all(k in d for k in ("completed", "pending", "overdue"))
-        step("analytics summary returns completed, pending and overdue", good, (s, d))
+        good = s == 200 and is_dict(d) and all(k in d for k in ANALYTICS_FIELDS)
+        step("analytics summary returns all the documented fields", good, (s, d))
 
 
 def main():
