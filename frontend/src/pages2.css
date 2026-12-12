@@ -42,3 +42,4 @@
 .inline-field { display: flex; align-items: center; gap: 8px; }
 .narrow { width: 80px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
 .profile-card { max-width: 560px; }
+.spaced-top { margin-top: 14px; }

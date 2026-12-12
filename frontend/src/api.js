@@ -179,6 +179,12 @@ export const createAssignment = (a) => request('/assignments', { method: 'POST',
 export const deleteAssignment = (id) => request('/assignments/' + id, { method: 'DELETE' });
 export const submitAssignment = (id) => request('/assignments/' + id + '/submit', { method: 'POST', body: {} });
 
+/* ---------- study sessions ---------- */
+export const createStudySession = (s) => request('/study-sessions', {
+  method: 'POST',
+  body: { course_id: Number(s.courseId), studied_on: s.date, minutes: Number(s.minutes), notes: s.notes ? s.notes : null },
+});
+
 /* ---------- analytics ---------- */
 export const getSummary = () => request('/analytics/summary');
 
@@ -195,7 +201,8 @@ function mockPlan(assignments, dailyMinutes) {
     const span = Math.max(1, Math.min(14, Math.floor((new Date(a.due) - today) / 86400000)));
     const per = Math.ceil(need / span / 15) * 15;
     for (let d = 0; d < span && need > 0; d++) {
-      const day = new Date(today.getTime() + d * 86400000).toISOString().slice(0, 10);
+      const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
+      const day = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
       const free = dailyMinutes - (used[day] || 0);
       const m = Math.min(per, need, free);
       if (m > 0) {
