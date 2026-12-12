@@ -37,3 +37,21 @@ Response (illustrative values):
 ```json
 {"risk": 0.42, "level": "medium", "reasons": ["Few active study days recently"], "model_version": "v1"}
 ```
+
+## Risk of one assignment (implemented in Phase 3)
+`GET /api/assignments/{id}/risk` (needs login)
+
+Response 200:
+```json
+{"assignment_id": 7, "risk": 0.42, "level": "medium",
+ "reasons": ["Only 2 active study days in the last 14 days"],
+ "model_version": "v1", "computed_at": "2026-12-09T08:30:00"}
+```
+- 404: the assignment does not exist or belongs to another user
+- 409: the assignment is already submitted (nothing left to predict)
+- 503 `{"detail": "Prediction service unavailable"}`: the ML service timed out (5 s), is down, or answered
+  with an error. The backend never makes up a risk value.
+- Every successful call is saved in the `predictions` table.
+- Features are built from the same course: earlier assignments (late rate, missed rate, days early, mean
+  score) and study sessions (active days in the last 14 days). `days_since_course_start` uses the
+  course `start_date`, or the day the course was created if it has none.
