@@ -4,6 +4,7 @@ from fastapi import FastAPI
 
 from .database import Base, engine
 from .routers import analytics, assignments, auth, courses, study
+from app.routers import risk
 
 
 @asynccontextmanager
@@ -20,6 +21,7 @@ app.include_router(auth.router)
 app.include_router(courses.router)
 app.include_router(assignments.router)
 app.include_router(study.router)
+app.include_router(risk.router)
 app.include_router(analytics.router)
 
 
