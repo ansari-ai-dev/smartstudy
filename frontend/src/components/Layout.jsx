@@ -11,7 +11,8 @@ const links = [
 ];
 
 export default function Layout({ user, onLogout }) {
-  const initials = user.name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+  const name = user.name || 'Student';
+  const initials = name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
   return (
     <div className="shell">
@@ -33,7 +34,7 @@ export default function Layout({ user, onLogout }) {
 
       <div className="main">
         <header className="topbar">
-          <h1 className="welcome">Welcome back, {user.name.split(' ')[0]} 👋</h1>
+          <h1 className="welcome">Welcome back, {name.split(' ')[0]} 👋</h1>
           <div className="avatar" title={user.email}>{initials}</div>
         </header>
         <main className="content">

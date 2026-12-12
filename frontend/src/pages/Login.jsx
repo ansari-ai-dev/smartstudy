@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { login, register, saveSession } from '../api.js';
+import { login, register } from '../api.js';
 
 export default function Login({ onLogin }) {
   const [mode, setMode] = useState('login');
@@ -12,9 +12,13 @@ export default function Login({ onLogin }) {
 
   function validate() {
     const e = {};
-    if (mode === 'register' && form.name.trim().length < 2) e.name = 'Enter your name';
+    if (mode === 'register' && form.name.trim().length < 1) e.name = 'Enter your name';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email address';
-    if (form.password.length < 6) e.password = 'Password must be at least 6 characters';
+    if (mode === 'register') {
+      if (form.password.length < 8 || form.password.length > 72) e.password = 'Password must be 8 to 72 characters';
+    } else if (!form.password) {
+      e.password = 'Enter your password';
+    }
     return e;
   }
 
@@ -26,11 +30,10 @@ export default function Login({ onLogin }) {
     if (Object.keys(e).length) return;
     setLoading(true);
     try {
-      const data = mode === 'login'
-        ? await login(form.email, form.password)
-        : await register(form.name.trim(), form.email, form.password);
-      saveSession(data.token, data.user);
-      onLogin(data.user);
+      const user = mode === 'login'
+        ? await login(form.email.trim(), form.password)
+        : await register(form.name.trim(), form.email.trim(), form.password);
+      onLogin(user);
     } catch (err) {
       setServerError(err.message || 'Something went wrong. Please try again.');
     } finally {
@@ -63,7 +66,7 @@ export default function Login({ onLogin }) {
           </label>
           <label className="field">
             <span>Password</span>
-            <input type="password" value={form.password} onChange={set('password')} placeholder="At least 6 characters" />
+            <input type="password" value={form.password} onChange={set('password')} placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'} />
             {errors.password && <small className="error">{errors.password}</small>}
           </label>
 

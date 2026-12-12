@@ -1,38 +1,30 @@
 import React from 'react';
 import { Doughnut, Line } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, PointElement, LineElement } from 'chart.js';
-import { getCourses, getAssignments, getWeeklyTotals } from '../api.js';
+import { getSummary } from '../api.js';
 import { useFetch } from '../useFetch.js';
 import { Loading, ErrorBox, Empty } from '../components/Status.jsx';
-import RiskBadge from '../components/RiskBadge.jsx';
 
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, PointElement, LineElement);
 
-const loadAll = () => Promise.all([getCourses(), getAssignments(), getWeeklyTotals()]);
-
-function levelOf(risk) {
-  if (risk >= 0.6) return 'high';
-  if (risk >= 0.3) return 'medium';
-  return 'low';
-}
-
 export default function Analytics() {
-  const { data, loading, error, reload } = useFetch(loadAll);
+  const { data: s, loading, error, reload } = useFetch(getSummary);
 
   if (loading) return <Loading label="Loading analytics..." />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
 
-  const [courses, assignments, totals] = data;
-  const pending = assignments.filter((a) => a.status !== 'submitted');
-  const counts = ['low', 'medium', 'high'].map((l) => pending.filter((a) => a.level === l).length);
+  const dist = s.risk_distribution || { low: 0, medium: 0, high: 0 };
+  const distTotal = dist.low + dist.medium + dist.high;
+  const weeks = s.study_minutes_per_week || [];
+  const anyStudy = weeks.some((w) => w.minutes > 0);
 
   const doughnut = {
     labels: ['Low', 'Medium', 'High'],
-    datasets: [{ data: counts, backgroundColor: ['#16a34a', '#f59e0b', '#dc2626'], borderWidth: 0 }],
+    datasets: [{ data: [dist.low, dist.medium, dist.high], backgroundColor: ['#16a34a', '#f59e0b', '#dc2626'], borderWidth: 0 }],
   };
   const line = {
-    labels: totals.map((_, i) => 'W' + (i + 1)),
-    datasets: [{ data: totals, borderColor: '#0d9488', backgroundColor: '#0d9488', tension: 0.3 }],
+    labels: weeks.map((w) => w.week_start.slice(5)),
+    datasets: [{ data: weeks.map((w) => Math.round((w.minutes / 60) * 10) / 10), borderColor: '#0d9488', backgroundColor: '#0d9488', tension: 0.3 }],
   };
   const lineOptions = {
     responsive: true,
@@ -46,12 +38,19 @@ export default function Analytics() {
     <div className="page">
       <h2>Analytics</h2>
 
+      <div className="stats">
+        <div className="card stat"><span className="muted">Pending</span><strong style={{ color: '#0d9488' }}>{s.pending}</strong></div>
+        <div className="card stat"><span className="muted">Submitted</span><strong style={{ color: '#16a34a' }}>{s.submitted}</strong></div>
+        <div className="card stat"><span className="muted">Late rate</span><strong style={{ color: '#f59e0b' }}>{s.late_rate === null ? '-' : Math.round(s.late_rate * 100) + '%'}</strong></div>
+        <div className="card stat"><span className="muted">Average score</span><strong style={{ color: '#6366f1' }}>{s.average_score === null ? '-' : s.average_score}</strong></div>
+      </div>
+
       <div className="two-col even">
         <section className="card">
           <h3>Risk distribution</h3>
           <p className="muted small">Pending assignments by risk level</p>
-          {pending.length === 0 ? (
-            <Empty title="No pending assignments" hint="Nothing to analyse yet." />
+          {distTotal === 0 ? (
+            <Empty title="No predictions yet" hint="Risk levels appear once your assignments have predictions." />
           ) : (
             <div className="chart-box"><Doughnut data={doughnut} options={doughnutOptions} /></div>
           )}
@@ -59,8 +58,9 @@ export default function Analytics() {
 
         <section className="card">
           <h3>Study hours per week</h3>
-          {totals.length === 0 ? (
-            <Empty title="Not enough data yet" hint="Study hours will appear after your first week." />
+          <p className="muted small">Last 8 weeks</p>
+          {!anyStudy ? (
+            <Empty title="Not enough data yet" hint="Log study sessions to see your weekly hours." />
           ) : (
             <div className="chart-box"><Line data={line} options={lineOptions} /></div>
           )}
@@ -68,20 +68,19 @@ export default function Analytics() {
       </div>
 
       <section className="card">
-        <h3>Progress and risk per course</h3>
-        {courses.length === 0 ? (
+        <h3>Progress per course</h3>
+        {(s.per_course || []).length === 0 ? (
           <Empty title="No courses yet" hint="Add a course first." />
         ) : (
           <ul className="list">
-            {courses.map((c) => {
-              const mine = pending.filter((a) => a.courseId === c.id);
-              const avg = mine.length ? mine.reduce((s, a) => s + a.risk, 0) / mine.length : 0;
+            {s.per_course.map((c) => {
+              const pct = c.total ? Math.round((c.submitted / c.total) * 100) : 0;
               return (
-                <li key={c.id} className="list-row course-row">
+                <li key={c.course_id} className="list-row course-row">
                   <strong className="course-name">{c.name}</strong>
-                  <div className="bar grow"><div className="bar-fill" style={{ width: c.progress + '%', background: c.color }} /></div>
-                  <span className="pct">{c.progress}%</span>
-                  {mine.length ? <RiskBadge level={levelOf(avg)} risk={avg} /> : <span className="muted small">No pending</span>}
+                  <div className="bar grow"><div className="bar-fill" style={{ width: pct + '%', background: '#0d9488' }} /></div>
+                  <span className="pct">{c.submitted}/{c.total}</span>
+                  <span className="muted small">{c.average_score === null ? 'No score yet' : 'Avg ' + c.average_score}</span>
                 </li>
               );
             })}
