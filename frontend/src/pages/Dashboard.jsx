@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Bar } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip } from 'chart.js';
-import { getCourses, getAssignmentsWithRisk, getSummary } from '../api.js';
+import { getCourses, getAssignmentsWithRisk, getSummary, createStudySession } from '../api.js';
 import { useFetch } from '../useFetch.js';
 import { Loading, ErrorBox, Empty } from '../components/Status.jsx';
 import RiskBadge from '../components/RiskBadge.jsx';
@@ -9,10 +9,19 @@ import { dueText } from '../lib.js';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
+const todayISO = () => {
+  const t = new Date();
+  return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+};
+
 const loadAll = () => Promise.all([getCourses(), getAssignmentsWithRisk(), getSummary()]);
 
 export default function Dashboard() {
   const { data, loading, error, reload } = useFetch(loadAll);
+  const [log, setLog] = useState({ courseId: '', date: todayISO(), minutes: '60', notes: '' });
+  const [logErrors, setLogErrors] = useState({});
+  const [logMsg, setLogMsg] = useState('');
+  const [logBusy, setLogBusy] = useState(false);
 
   if (loading) return <Loading label="Loading your dashboard..." />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
@@ -29,6 +38,30 @@ export default function Dashboard() {
     const mine = assignments.filter((a) => a.courseId === id);
     return mine.length ? Math.round((mine.filter((a) => a.status === 'submitted').length / mine.length) * 100) : 0;
   };
+
+  const setL = (f) => (e) => { setLog({ ...log, [f]: e.target.value }); setLogMsg(''); };
+
+  async function saveLog() {
+    const e = {};
+    if (!log.courseId) e.courseId = 'Choose a course';
+    if (!log.date) e.date = 'Choose a date';
+    const m = Number(log.minutes);
+    if (!Number.isInteger(m) || m < 1 || m > 1440) e.minutes = 'Minutes must be 1 to 1440';
+    setLogErrors(e);
+    setLogMsg('');
+    if (Object.keys(e).length) return;
+    setLogBusy(true);
+    try {
+      await createStudySession(log);
+      setLog({ ...log, notes: '' });
+      setLogMsg('Study session saved');
+      reload();
+    } catch (err) {
+      setLogErrors({ form: err.message });
+    } finally {
+      setLogBusy(false);
+    }
+  }
 
   const chart = {
     labels: weeks.map((w) => w.week_start.slice(5)),
@@ -49,6 +82,38 @@ export default function Dashboard() {
         <div className="card stat"><span className="muted">Study hours (this week)</span><strong style={{ color: '#6366f1' }}>{Math.round((lastWeek / 60) * 10) / 10}</strong></div>
         <div className="card stat"><span className="muted">Submitted</span><strong style={{ color: '#16a34a' }}>{summary.submitted} of {summary.submitted + summary.pending}</strong></div>
       </div>
+
+
+      <section className="card">
+        <h3>Log a study session</h3>
+        {courses.length === 0 ? (
+          <p className="muted small">Add a course first, then log your study time here.</p>
+        ) : (
+          <div className="form-row spaced-top">
+            <label className="field"><span>Course</span>
+              <select className="select" value={log.courseId} onChange={setL('courseId')}>
+                <option value="">Choose...</option>
+                {courses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              {logErrors.courseId && <small className="error">{logErrors.courseId}</small>}
+            </label>
+            <label className="field"><span>Date</span>
+              <input type="date" value={log.date} max={todayISO()} onChange={setL('date')} />
+              {logErrors.date && <small className="error">{logErrors.date}</small>}
+            </label>
+            <label className="field"><span>Minutes</span>
+              <input value={log.minutes} onChange={setL('minutes')} />
+              {logErrors.minutes && <small className="error">{logErrors.minutes}</small>}
+            </label>
+            <label className="field"><span>Notes (optional)</span>
+              <input value={log.notes} onChange={setL('notes')} placeholder="What did you study?" />
+            </label>
+            <button className="btn btn-primary" onClick={saveLog} disabled={logBusy}>{logBusy ? 'Saving...' : 'Save'}</button>
+            {logErrors.form && <div className="alert full-row">{logErrors.form}</div>}
+            {logMsg && <div className="notice full-row">{logMsg}</div>}
+          </div>
+        )}
+      </section>
 
       <div className="two-col">
         <section className="card">
