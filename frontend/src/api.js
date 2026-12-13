@@ -1,8 +1,8 @@
 
 // Backend parts that are not merged yet can still run on mock data.
 // Set a flag to false when the endpoint exists on the backend.
-export const USE_MOCK_RISK = true;      // GET /api/assignments/{id}/risk
-export const USE_MOCK_SCHEDULE = true;  // POST /api/schedule/generate, GET /api/schedule
+export const USE_MOCK_RISK = false;      // GET /api/assignments/{id}/risk
+export const USE_MOCK_SCHEDULE = false;  // POST /api/schedule/generate, GET /api/schedule
 
 const wait = (ms = 300) => new Promise((r) => setTimeout(r, ms));
 export const COURSE_COLORS = ['#0d9488', '#6366f1', '#f59e0b', '#ec4899', '#0ea5e9', '#84cc16'];
