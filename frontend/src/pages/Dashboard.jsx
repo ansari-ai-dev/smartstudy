@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { Bar } from 'react-chartjs-2';
-import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip } from 'chart.js';
+import { Bar, Doughnut } from 'react-chartjs-2';
+import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend } from 'chart.js';
 import { getCourses, getAssignmentsWithRisk, getSummary, createStudySession } from '../api.js';
 import { useFetch } from '../useFetch.js';
 import { Loading, ErrorBox, Empty } from '../components/Status.jsx';
 import RiskBadge from '../components/RiskBadge.jsx';
 import { dueText } from '../lib.js';
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
+ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend);
 
 const todayISO = () => {
   const t = new Date();
@@ -67,6 +67,14 @@ export default function Dashboard() {
     labels: weeks.map((w) => w.week_start.slice(5)),
     datasets: [{ data: weeks.map((w) => Math.round((w.minutes / 60) * 10) / 10), backgroundColor: '#0d9488', borderRadius: 6 }],
   };
+  const dist = summary.risk_distribution || { low: 0, medium: 0, high: 0 };
+  const distTotal = dist.low + dist.medium + dist.high;
+  const doughnut = {
+    labels: ['Low', 'Medium', 'High'],
+    datasets: [{ data: [dist.low, dist.medium, dist.high], backgroundColor: ['#16a34a', '#f59e0b', '#dc2626'], borderWidth: 0 }],
+  };
+  const doughnutOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, cutout: '62%' };
+
   const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
@@ -142,6 +150,17 @@ export default function Dashboard() {
         </section>
       </div>
 
+      <div className="two-col even">
+      <section className="card">
+        <h3>Risk distribution</h3>
+        <p className="muted small">Pending assignments by risk level</p>
+        {distTotal === 0 ? (
+          <Empty title="No predictions yet" hint="Risk levels appear once your assignments have predictions." />
+        ) : (
+          <div className="chart-box"><Doughnut data={doughnut} options={doughnutOptions} /></div>
+        )}
+      </section>
+
       <section className="card">
         <h3>My courses</h3>
         {courses.length === 0 ? (
@@ -158,6 +177,7 @@ export default function Dashboard() {
           </div>
         )}
       </section>
+      </div>
     </div>
   );
 }
