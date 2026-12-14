@@ -286,8 +286,10 @@ def part_c_features(token, pending_id, submitted_id):
     if not schedule_path:
         missing("generate a study plan", "not in the backend yet (contract: POST /api/schedule/generate)")
     else:
-        s, d = call("POST", BACKEND + schedule_path, {"days": 7}, token)
-        step("generate a study plan returns a list", s == 200 and isinstance(d, list), (s, d))
+        s, d = call("POST", BACKEND + schedule_path, {"daily_minutes": 180}, token)
+        step("generate a study plan returns blocks and warnings",
+             s == 200 and isinstance(d, dict) and isinstance(d.get("blocks"), list) and isinstance(d.get("warnings"), list),
+             (s, d))
 
     analytics_path = find_path(paths, "/api/analytics", "/summary", "get")
     if not analytics_path:
