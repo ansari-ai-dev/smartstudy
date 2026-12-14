@@ -21,6 +21,7 @@ export default function Schedule() {
   const [dailyError, setDailyError] = useState('');
   const [busy, setBusy] = useState(false);
   const [apiError, setApiError] = useState('');
+  const [notice, setNotice] = useState('');
 
   useEffect(() => { if (data) setPlan({ mock: false, ...data[0] }); }, [data]);
 
@@ -29,14 +30,17 @@ export default function Schedule() {
 
   const [, assignments, courses] = data;
   const withCourse = assignments.map((a) => ({ ...a, courseName: courses.find((c) => c.id === a.courseId)?.name || '' }));
+  const pendingCount = assignments.filter((a) => a.status !== 'submitted').length;
   const byId = (id) => withCourse.find((a) => a.id === id);
 
   async function generate() {
     const n = Number(daily);
     if (!Number.isInteger(n) || n < 30 || n > 720) { setDailyError('Daily minutes must be 30 to 720'); return; }
-    setDailyError(''); setApiError(''); setBusy(true);
+    setDailyError(''); setApiError(''); setNotice(''); setBusy(true);
     try {
-      setPlan(await generateSchedule(n, withCourse));
+      const result = await generateSchedule(n, withCourse);
+      setPlan(result);
+      setNotice(result.blocks.length ? 'Plan updated.' : 'Nothing to plan: you have no pending assignments.');
     } catch (err) {
       setApiError(err.message);
     } finally {
@@ -63,6 +67,7 @@ export default function Schedule() {
       </div>
       {dailyError && <small className="error">{dailyError}</small>}
       {apiError && <div className="alert">{apiError}</div>}
+      {notice && <div className="notice">{notice}</div>}
       {plan.mock && <div className="mock-note">Demo mode: this plan is calculated in the browser until the schedule endpoint is connected.</div>}
 
       <section className="card">
@@ -71,7 +76,9 @@ export default function Schedule() {
           <ul className="warn-list">{plan.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
         )}
         {dates.length === 0 ? (
-          <Empty title="No plan yet" hint="Press Generate plan to schedule your pending assignments." />
+          pendingCount === 0
+            ? <Empty title="Nothing to plan" hint="Add an assignment first, then press Generate plan." />
+            : <Empty title="No plan yet" hint="Press Generate plan to schedule your pending assignments." />
         ) : (
           <div className="day-list">
             {dates.map((d) => (
