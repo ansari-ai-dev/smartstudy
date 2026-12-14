@@ -13,7 +13,8 @@ Errors are JSON `{"detail": ...}`: 401 not signed in, 404 not found (or not your
 | POST | /api/assignments/{id}/submit | record submission time and score |
 | GET, POST | /api/study-sessions | study log (also DELETE /api/study-sessions/{id}) |
 | GET | /api/assignments/{id}/risk | prediction and reasons |
-| POST | /api/schedule/generate | study plan |
+| POST | /api/schedule/generate | ask the ML service for a study plan and store it |
+| GET | /api/schedule | the stored study plan |
 | GET | /api/analytics/summary | dashboard numbers |
 | GET | /api/health | health check |
 
@@ -25,6 +26,9 @@ Errors are JSON `{"detail": ...}`: 401 not signed in, 404 not found (or not your
 - `POST/PUT /api/assignments` `{course_id, title, due_at (ISO 8601), weight (0-100), estimated_hours? (>0, up to 200)}`; `GET` accepts `?course_id=` and `?status=pending|submitted`
 - `POST /api/assignments/{id}/submit` `{submitted_at?, score? (0-100)}` -> assignment with `status: "submitted"`; 409 if already submitted
 - `POST /api/study-sessions` `{course_id, studied_on (date), minutes (1-1440), notes?}`
+
+- `POST /api/schedule/generate` `{daily_minutes? (30-720, default 180)}` -> `{blocks: [{assignment_id, planned_date, minutes, title, course_name}], warnings: [string]}`; replaces the user's stored plan; 503 if the ML service is unavailable (the old plan is kept)
+- `GET /api/schedule` -> same shape, from the database
 
 ## ML service: POST /predict
 Request fields = ml/src/features.py. Values with no history are null.
