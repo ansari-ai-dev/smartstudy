@@ -223,6 +223,12 @@ def part_b_story():
     step("list assignments contains the new one",
          s == 200 and isinstance(d, list) and any(a.get("id") == assignment_id for a in d), (s, d))
 
+    s, d = call("POST", BACKEND + "/api/assignments",
+                {"course_id": course_id, "title": "Pending lab", "due_at": due,
+                 "weight": 10, "estimated_hours": 2}, token)
+    pending_id = d.get("id") if s == 201 and is_dict(d) else None
+    step("create a second assignment that stays pending", pending_id is not None, (s, d))
+
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     s, d = call("POST", BACKEND + "/api/assignments/%s/submit" % assignment_id,
                 {"submitted_at": now, "score": 85}, token)
@@ -250,7 +256,7 @@ def part_b_story():
     else:
         step("second user can log in (needed for the ownership check)", False, (s, d))
 
-    part_c_features(token, assignment_id)
+    part_c_features(token, pending_id, assignment_id)
 
     s, d = call("DELETE", BACKEND + "/api/courses/%s" % course_id, token=token)
     step("delete the course returns 204", s == 204, (s, d))
@@ -258,7 +264,7 @@ def part_b_story():
     step("the deleted course returns 404", s == 404, (s, d))
 
 
-def part_c_features(token, assignment_id):
+def part_c_features(token, pending_id, submitted_id):
     section("C. Contract features that depend on ml (risk, schedule, analytics)")
     s, spec = call("GET", BACKEND + "/openapi.json")
     paths = spec.get("paths", {}) if s == 200 and is_dict(spec) else {}
@@ -267,11 +273,14 @@ def part_c_features(token, assignment_id):
     if not risk_path:
         missing("risk of an assignment", "not in the backend yet (contract: GET /api/assignments/{id}/risk)")
     else:
-        url = BACKEND + re.sub(r"\{[^}]+\}", str(assignment_id), risk_path)
+        url = BACKEND + re.sub(r"\{[^}]+\}", str(pending_id), risk_path)
         s, d = call("GET", url, token=token)
         good = (s == 200 and is_dict(d) and isinstance(d.get("risk"), (int, float))
                 and "level" in d and isinstance(d.get("reasons"), list))
-        step("risk of an assignment returns risk, level and reasons", good, (s, d))
+        step("risk of a pending assignment returns risk, level and reasons", good, (s, d))
+        url = BACKEND + re.sub(r"\{[^}]+\}", str(submitted_id), risk_path)
+        s, d = call("GET", url, token=token)
+        step("risk of an already submitted assignment returns 409", s == 409, (s, d))
 
     schedule_path = find_path(paths, "/api/schedule", "/generate", "post")
     if not schedule_path:
